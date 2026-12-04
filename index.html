@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Neon Car IPTV Pro</title>
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <style>
+        :root {
+            --bg-base: #07090e;
+            --bg-glass: rgba(15, 21, 35, 0.88);
+            --bg-card: rgba(25, 34, 56, 0.75);
+            --neon-cyan: #00f2fe;
+            --neon-blue: #4facfe;
+            --neon-purple: #a855f7;
+            --neon-pink: #ec4899;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-glow: rgba(0, 242, 254, 0.25);
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* Özel Kaydırma Çubuğu */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--neon-cyan), var(--neon-purple));
+            border-radius: 10px;
+        }
+
+        /* ==================== GİRİŞ EKRANI ==================== */
+        #login-screen {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at top right, #17153b, #07090e 70%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+            padding: 20px;
+        }
+
+        .login-box {
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-glow);
+            box-shadow: 0 0 40px rgba(0, 242, 254, 0.12);
+            border-radius: 20px;
+            padding: 32px;
+            width: 100%;
+            max-width: 460px;
+            max-height: 92vh;
+            overflow-y: auto;
+        }
+
+        .neon-title {
+            font-size: 1.7rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .login-box p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 22px;
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--neon-cyan);
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 13px 16px;
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.25s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.25);
+        }
+
+        .proxy-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .proxy-toggle input {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--neon-cyan);
+        }
+
+        .btn-neon {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(168, 85, 247, 0.4);
+            transition: transform 0.15s, box-shadow 0.2s;
+        }
+
+        .btn-neon:active {
+            transform: scale(0.98);
+        }
+
+        .saved-list {
+            margin-top: 24px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 16px;
+        }
+
+        .profile-chip {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 242, 254, 0.2);
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-top: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .profile-chip:hover {
+            background: rgba(0, 242, 254, 0.12);
+            border-color: var(--neon-cyan);
+        }
+
+        /* ==================== ANA EKRAN & OYNATICI ==================== */
+        #main-stage {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            background: #000;
+            display: none;
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: #000;
+        }
+
+        /* Üst Yüzen HUD Bar (Otomatik gizlenebilir veya sabit) */
+        .top-hud {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 14px 20px;
+            background: linear-gradient(180deg, rgba(7, 9, 14, 0.92) 0%, rgba(7, 9, 14, 0) 100%);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 30;
+            transition: opacity 0.3s, transform 0.3s;
+        }
+
+        .top-hud.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(-15px);
+        }
+
+        .now-playing-badge {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--bg-glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-glow);
+            padding: 8px 16px;
+            border-radius: 50px;
+            max-width: 55vw;
+        }
+
+        .live-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--neon-cyan);
+            box-shadow: 0 0 10px var(--neon-cyan);
+            flex-shrink: 0;
+        }
+
+        .channel-meta {
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        .channel-meta h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #fff;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .channel-meta span {
+            font-size: 0.78rem;
+            color: var(--neon-cyan);
+        }
+
+        .hud-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .car-btn {
+            background: var(--bg-glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #fff;
+            height: 46px;
+            padding: 0 18px;
+            border-radius: 14px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .car-btn:active {
+            transform: scale(0.94);
+        }
+
+        .car-btn.primary-glow {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
+            background: linear-gradient(135deg, rgba(0, 242, 254, 0.2), rgba(168, 85, 247, 0.2));
+        }
+
+        /* ==================== YÜZEN MENÜ ÇEKMECESİ (OVERLAY DRAWER) ==================== */
+        #drawer-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(3px);
+            z-index: 40;
+            display: none;
+        }
+
+        #overlay-drawer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 88vw;
+            max-width: 760px;
+            background: var(--bg-glass);
+            backdrop-filter: blur(24px);
+            border-right: 1px solid var(--border-glow);
+            box-shadow: 15px 0 45px rgba(0, 0, 0, 0.85);
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            transform: translateX(-105%);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #overlay-drawer.open {
+            transform: translateX(0);
+        }
+
+        /* Çekmece Üst Sekmeler */
+        .drawer-header {
+            padding: 14px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .mode-pills {
+            display: flex;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 4px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            gap: 4px;
+        }
+
+        .mode-pill {
+            padding: 10px 16px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 0.9rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .mode-pill.active {
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+            color: #fff;
+            box-shadow: 0 0 15px rgba(79, 172, 254, 0.4);
+        }
+
+        .drawer-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon-btn:hover {
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+        }
+
+        /* Çekmece İçi 2 Sütunlu Yapı (Kategori + İçerik) */
+        .drawer-body {
+            display: grid;
+            grid-template-columns: 220px 1fr;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .col-panel {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .col-panel:last-child {
+            border-right: none;
+        }
+
+        .search-wrap {
+            padding: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .search-wrap input {
+            width: 100%;
+            padding: 10px 12px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 0.9rem;
+        }
+
+        .search-wrap input:focus {
+            outline: none;
+            border-color: var(--neon-cyan);
+        }
+
+        .scroll-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px;
+        }
+
+        .nav-card {
+            padding: 13px 14px;
+            border-radius: 12px;
+            margin-bottom: 6px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid transparent;
+            transition: all 0.15s;
+        }
+
+        .nav-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .nav-card.active {
+            background: linear-gradient(90deg, rgba(0, 242, 254, 0.18), rgba(168, 85, 247, 0.18));
+            border-color: var(--neon-cyan);
+            color: #fff;
+            font-weight: 700;
+            box-shadow: inset 3px 0 0 var(--neon-cyan);
+        }
+
+        .ch-logo {
+            width: 36px;
+            height: 36px;
+            object-fit: contain;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 8px;
+            padding: 2px;
+            flex-shrink: 0;
+        }
+
+        /* Dizi Bölüm Seçim Ekranı (Çekmece İçinde) */
+        .series-detail-view {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .back-bar {
+            padding: 10px 14px;
+            background: rgba(0, 242, 254, 0.1);
+            border-bottom: 1px solid var(--border-glow);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            color: var(--neon-cyan);
+        }
+
+        .season-strip {
+            display: flex;
+            gap: 8px;
+            padding: 10px;
+            overflow-x: auto;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            flex-shrink: 0;
+        }
+
+        .season-btn {
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(0, 0, 0, 0.4);
+            color: #fff;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .season-btn.active {
+            border-color: var(--neon-purple);
+            background: rgba(168, 85, 247, 0.25);
+        }
+
+        /* Alt Bilgilendirme / Toast */
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg-glass);
+            border: 1px solid var(--neon-cyan);
+            box-shadow: 0 0 25px rgba(0, 242, 254, 0.35);
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            z-index: 300;
+            display: none;
+            text-align: center;
+        }
+
+        /* Küçük Ekranlar İçin Düzenleme */
+        @media (max-width: 680px) {
+            #overlay-drawer {
+                width: 96vw;
+            }
+            .drawer-body {
+                grid-template-columns: 145px 1fr;
+            }
+            .nav-card {
+                padding: 11px 10px;
+                font-size: 0.85rem;
+            }
+            .now-playing-badge {
+                max-width: 45vw;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== GİRİŞ / PROFİL EKRANI ==================== -->
+    <div id="login-screen">
+        <div class="login-box">
+            <div class="neon-title">NEON CAR IPTV</div>
+            <p>Araç ve web ekranı için tasarlanmış kesintisiz medya oynatıcı.</p>
+            
+            <form id="login-form">
+                <div class="input-group">
+                    <label>Profil Adı</label>
+                    <input type="text" id="profile-name" placeholder="Örn: Araç Multimedya">
+                </div>
+                <div class="input-group">
+                    <label>Sunucu Adresi (Port Dahil)</label>
+                    <input type="url" id="server-url" placeholder="http://sunucu.com:8080" required>
+                </div>
+                <div class="input-group">
+                    <label>Kullanıcı Adı</label>
+                    <input type="text" id="username" placeholder="Kullanıcı adı" required>
+                </div>
+                <div class="input-group">
+                    <label>Şifre</label>
+                    <input type="password" id="password" placeholder="Şifre" required>
+                </div>
+                <label class="proxy-toggle">
+                    <input type="checkbox" id="use-proxy" checked>
+                    <span>HTTPS/CORS Engelini Aş (GitHub Pages için önerilir)</span>
+                </label>
+                <button type="submit" class="btn-neon">SİSTEMİ BAŞLAT</button>
+            </form>
+
+            <div class="saved-list" id="saved-profiles-section" style="display: none;">
+                <span style="font-size: 0.82rem; color: var(--neon-cyan); font-weight: 700;">KAYITLI HESAPLAR (TEK TIKLA BAĞLAN)</span>
+                <div id="profiles-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TAM EKRAN OYNATICI SAHNESİ ==================== -->
+    <div id="main-stage" onclick="toggleHud()">
+        <video id="video-player" controls playsinline></video>
+
+        <!-- Üst Yüzen Kontrol Barı -->
+        <div class="top-hud" id="top-hud" onclick="event.stopPropagation()">
+            <div class="now-playing-badge">
+                <div class="live-dot"></div>
+                <div class="channel-meta">
+                    <h3 id="hud-title">Kanal Seçilmedi</h3>
+                    <span id="hud-category">Listeden yayın seçin</span>
+                </div>
+            </div>
+
+            <div class="hud-controls">
+                <button class="car-btn" onclick="playPrevStream()" title="Önceki Kanal (Direksiyon Geri)">⏮</button>
+                <button class="car-btn" onclick="playNextStream()" title="Sonraki Kanal (Direksiyon İleri)">⏭</button>
+                <button class="car-btn primary-glow" onclick="openDrawer()">☰ Kanal Listesi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== YÜZEN KANAL / İÇERİK ÇEKMECESİ ==================== -->
+    <div id="drawer-backdrop" onclick="closeDrawer()"></div>
+    
+    <aside id="overlay-drawer">
+        <div class="drawer-header">
+            <div class="mode-pills">
+                <button class="mode-pill active" data-type="live" onclick="switchTab('live')">📺 Canlı TV</button>
+                <button class="mode-pill" data-type="vod" onclick="switchTab('vod')">🎬 Filmler</button>
+                <button class="mode-pill" data-type="series" onclick="switchTab('series')">🍿 Diziler</button>
+            </div>
+            <div class="drawer-actions">
+                <button class="icon-btn" onclick="copyCurrentUrl()" title="Yayın Linkini Kopyala">📋</button>
+                <button class="icon-btn" onclick="openAccountManager()" title="Hesap Değiştir / Ekle">👤</button>
+                <button class="icon-btn" onclick="closeDrawer()" style="border-color: var(--danger); color: var(--danger);" title="Listeyi Gizle">✕</button>
+            </div>
+        </div>
+
+        <div class="drawer-body">
+            <!-- Sol Sütun: Kategoriler -->
+            <div class="col-panel">
+                <div class="search-wrap">
+                    <input type="text" id="cat-search" placeholder="Kategori ara..." oninput="filterCategories()">
+                </div>
+                <div class="scroll-list" id="category-list"></div>
+            </div>
+
+            <!-- Sağ Sütun: Kanallar / Filmler / Diziler -->
+            <div class="col-panel">
+                <!-- Normal Liste Görünümü -->
+                <div id="stream-list-view" style="display: flex; flex-direction: column; height: 100%; overflow: hidden;">
+                    <div class="search-wrap">
+                        <input type="text" id="stream-search" placeholder="İçerik ara..." oninput="filterStreams()">
+                    </div>
+                    <div class="scroll-list" id="stream-list"></div>
+                </div>
+
+                <!-- Dizi Bölüm Seçim Görünümü (Geri Tuşlu) -->
+                <div class="series-detail-view" id="series-detail-view">
+                    <div class="back-bar" onclick="backToSeriesList()">
+                        <span>⬅ Dizilere Geri Dön</span>
+                    </div>
+                    <div class="season-strip" id="season-tabs"></div>
+                    <div class="scroll-list" id="episodes-list"></div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <div id="toast"></div>
+
+    <script>
+        let config = null;
+        let currentTab = 'live';
+        let categories = [];
+        let activeCategoryName = 'Tümü';
+        let allStreams = [];
+        let filteredStreams = [];
+        let currentPlaylist = []; // Direksiyon ileri/geri tuşları için aktif çalma listesi
+        let currentStreamIndex = -1;
+        let activeStreamUrl = '';
+        let hls = null;
+        let hudTimeout = null;
+
+        const CORS_PROXY = 'https://corsproxy.io/?';
+
+        // Sayfa açıldığında otomatik giriş kontrolü
+        window.onload = () => {
+            renderSavedProfiles();
+            const lastProfileIndex = localStorage.getItem('xtream_last_active');
+            const profiles = getSavedProfiles();
+            if (lastProfileIndex !== null && profiles[lastProfileIndex]) {
+                connectWithProfile(profiles[lastProfileIndex], parseInt(lastProfileIndex));
+            }
+            setupMediaSessionControls();
+        };
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.style.display = 'block';
+            clearTimeout(toast.timer);
+            toast.timer = setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3500);
+        }
+
+        function getSavedProfiles() {
+            return JSON.parse(localStorage.getItem('xtream_profiles') || '[]');
+        }
+
+        function saveProfile(profile) {
+            let profiles = getSavedProfiles();
+            let idx = profiles.findIndex(p => p.url === profile.url && p.username === profile.username);
+            if (idx > -1) {
+                profiles[idx] = profile;
+            } else {
+                profiles.push(profile);
+                idx = profiles.length - 1;
+            }
+            localStorage.setItem('xtream_profiles', JSON.stringify(profiles));
+            localStorage.setItem('xtream_last_active', idx);
+            return idx;
+        }
+
+        function deleteProfile(index, event) {
+            event.stopPropagation();
+            let profiles = getSavedProfiles();
+            profiles.splice(index, 1);
+            localStorage.setItem('xtream_profiles', JSON.stringify(profiles));
+            localStorage.removeItem('xtream_last_active');
+            renderSavedProfiles();
+        }
+
+        function renderSavedProfiles() {
+            const profiles = getSavedProfiles();
+            const section = document.getElementById('saved-profiles-section');
+            const list = document.getElementById('profiles-list');
+            
+            if (profiles.length === 0) {
+                section.style.display = 'none';
+                return;
+            }
+
+            section.style.display = 'block';
+            list.innerHTML = '';
+            profiles.forEach((p, idx) => {
+                const div = document.createElement('div');
+                div.className = 'profile-chip';
+                div.innerHTML = `
+                    <div>
+                        <strong style="color:#fff; font-size:0.95rem;">${p.name || p.username}</strong>
+                        <div style="font-size:0.78rem; color:var(--text-muted);">${p.url}</div>
+                    </div>
+                    <button onclick="deleteProfile(${idx}, event)" style="background:none; border:none; color:var(--danger); font-size:1.1rem; cursor:pointer; padding:4px 8px;">✕</button>
+                `;
+                div.onclick = () => connectWithProfile(p, idx);
+                list.appendChild(div);
+            });
+        }
+
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            let url = document.getElementById('server-url').value.trim();
+            if (url.endsWith('/')) url = url.slice(0, -1);
+
+            const profile = {
+                name: document.getElementById('profile-name').value.trim(),
+                url: url,
+                username: document.getElementById('username').value.trim(),
+                password: document.getElementById('password').value.trim(),
+                useProxy: document.getElementById('use-proxy').checked
+            };
+
+            const idx = saveProfile(profile);
+            connectWithProfile(profile, idx);
+        });
+
+        async function apiFetch(endpoint) {
+            const targetUrl = `${config.url}/player_api.php?username=${encodeURIComponent(config.username)}&password=${encodeURIComponent(config.password)}&${endpoint}`;
+            const fetchUrl = config.useProxy ? `${CORS_PROXY}${encodeURIComponent(targetUrl)}` : targetUrl;
+            const res = await fetch(fetchUrl);
+            if (!res.ok) throw new Error('Sunucu yanıt vermedi');
+            return await res.json();
+        }
+
+        async function connectWithProfile(profile, idx) {
+            config = profile;
+            localStorage.setItem('xtream_last_active', idx);
+            showToast('Sunucuya bağlanılıyor...');
+
+            try {
+                const authData = await apiFetch('');
+                if (authData.user_info && authData.user_info.auth === 1) {
+                    document.getElementById('login-screen').style.display = 'none';
+                    document.getElementById('main-stage').style.display = 'block';
+                    openDrawer();
+                    switchTab('live');
+                    showToast('Bağlantı başarılı!');
+                } else {
+                    showToast('Hatalı kullanıcı adı veya şifre!');
+                }
+            } catch (err) {
+                showToast('Bağlantı hatası! Proxy ayarını kontrol edin.');
+            }
+        }
+
+        function openAccountManager() {
+            closeDrawer();
+            renderSavedProfiles();
+            document.getElementById('login-screen').style.display = 'flex';
+        }
+
+        /* ==================== ÇEKMECE & HUD KONTROLLERİ ==================== */
+        function openDrawer() {
+            document.getElementById('drawer-backdrop').style.display = 'block';
+            document.getElementById('overlay-drawer').classList.add('open');
+        }
+
+        function closeDrawer() {
+            document.getElementById('drawer-backdrop').style.display = 'none';
+            document.getElementById('overlay-drawer').classList.remove('open');
+            resetHudTimer();
+        }
+
+        function toggleHud() {
+            const hud = document.getElementById('top-hud');
+            if (hud.classList.contains('hidden')) {
+                hud.classList.remove('hidden');
+                resetHudTimer();
+            } else {
+                hud.classList.add('hidden');
+            }
+        }
+
+        function resetHudTimer() {
+            const hud = document.getElementById('top-hud');
+            hud.classList.remove('hidden');
+            clearTimeout(hudTimeout);
+            hudTimeout = setTimeout(() => {
+                if (!document.getElementById('overlay-drawer').classList.contains('open')) {
+                    hud.classList.add('hidden');
+                }
+            }, 5000);
+        }
+
+        /* ==================== KATEGORİ & İÇERİK YÖNETİMİ ==================== */
+        async function switchTab(type) {
+            currentTab = type;
+            document.querySelectorAll('.mode-pill').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.type === type);
+            });
+            backToSeriesList();
+            document.getElementById('category-list').innerHTML = '<div style="padding:15px; color:var(--text-muted);">Yükleniyor...</div>';
+            document.getElementById('stream-list').innerHTML = '';
+
+            let action = 'get_live_categories';
+            if (type === 'vod') action = 'get_vod_categories';
+            if (type === 'series') action = 'get_series_categories';
+
+            try {
+                categories = await apiFetch(`action=${action}`);
+                renderCategories(categories);
+                if (categories.length > 0) {
+                    activeCategoryName = categories[0].category_name;
+                    loadStreamsByCategory(categories[0].category_id);
+                }
+            } catch (err) {
+                showToast('Kategoriler yüklenemedi.');
+            }
+        }
+
+        function renderCategories(list) {
+            const container = document.getElementById('category-list');
+            container.innerHTML = '';
+
+            const allBtn = document.createElement('div');
+            allBtn.className = 'nav-card';
+            allBtn.textContent = '🌐 Tümü';
+            allBtn.onclick = () => {
+                setActiveCategory(allBtn, 'Tümü');
+                loadStreamsByCategory('');
+            };
+            container.appendChild(allBtn);
+
+            list.forEach((cat, idx) => {
+                const div = document.createElement('div');
+                div.className = idx === 0 ? 'nav-card active' : 'nav-card';
+                div.textContent = cat.category_name;
+                div.onclick = () => {
+                    setActiveCategory(div, cat.category_name);
+                    loadStreamsByCategory(cat.category_id);
+                };
+                container.appendChild(div);
+            });
+        }
+
+        function setActiveCategory(el, name) {
+            activeCategoryName = name;
+            document.querySelectorAll('#category-list .nav-card').forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+            backToSeriesList();
+        }
+
+        function filterCategories() {
+            const q = document.getElementById('cat-search').value.toLowerCase();
+            const filtered = categories.filter(c => c.category_name.toLowerCase().includes(q));
+            renderCategories(filtered);
+        }
+
+        async function loadStreamsByCategory(catId) {
+            const container = document.getElementById('stream-list');
+            container.innerHTML = '<div style="padding:15px; color:var(--text-muted);">Liste getiriliyor...</div>';
+
+            let action = 'get_live_streams';
+            if (currentTab === 'vod') action = 'get_vod_streams';
+            if (currentTab === 'series') action = 'get_series';
+
+            const endpoint = catId ? `action=${action}&category_id=${catId}` : `action=${action}`;
+
+            try {
+                allStreams = await apiFetch(endpoint);
+                filteredStreams = allStreams;
+                renderStreams(allStreams);
+            } catch (err) {
+                showToast('Yayınlar alınamadı.');
+            }
+        }
+
+        function renderStreams(list) {
+            const container = document.getElementById('stream-list');
+            container.innerHTML = '';
+
+            const displayList = list.slice(0, 300);
+
+            displayList.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'nav-card';
+                const icon = item.stream_icon || item.cover || '';
+                const name = item.name || item.title;
+
+                div.innerHTML = `
+                    ${icon ? `<img src="${icon}" class="ch-logo" onerror="this.style.display='none'">` : ''}
+                    <span style="overflow:hidden; text-overflow:ellipsis;">${name}</span>
+                `;
+
+                div.onclick = () => {
+                    document.querySelectorAll('#stream-list .nav-card').forEach(el => el.classList.remove('active'));
+                    div.classList.add('active');
+                    handleStreamSelect(item, index, list);
+                };
+                container.appendChild(div);
+            });
+        }
+
+        function filterStreams() {
+            const q = document.getElementById('stream-search').value.toLowerCase();
+            filteredStreams = allStreams.filter(s => (s.name || s.title || '').toLowerCase().includes(q));
+            renderStreams(filteredStreams);
+        }
+
+        function handleStreamSelect(item, index, list) {
+            if (currentTab === 'live') {
+                currentPlaylist = list.map(s => ({
+                    title: s.name,
+                    subtitle: activeCategoryName,
+                    logo: s.stream_icon || '',
+                    url: `${config.url}/live/${config.username}/${config.password}/${s.stream_id}.m3u8`
+                }));
+                playFromPlaylist(index);
+                closeDrawer();
+            } else if (currentTab === 'vod') {
+                currentPlaylist = list.map(s => ({
+                    title: s.name,
+                    subtitle: 'Film • ' + activeCategoryName,
+                    logo: s.stream_icon || '',
+                    url: `${config.url}/movie/${config.username}/${config.password}/${s.stream_id}.${s.container_extension || 'mp4'}`
+                }));
+                playFromPlaylist(index);
+                closeDrawer();
+            } else if (currentTab === 'series') {
+                openSeriesDetails(item);
+            }
+        }
+
+        /* ==================== DİZİ SEZON / BÖLÜM EKRANI ==================== */
+        async function openSeriesDetails(series) {
+            document.getElementById('stream-list-view').style.display = 'none';
+            document.getElementById('series-detail-view').style.display = 'flex';
+            document.getElementById('episodes-list').innerHTML = '<div style="padding:15px; color:var(--text-muted);">Bölümler yükleniyor...</div>';
+
+            try {
+                const data = await apiFetch(`action=get_series_info&series_id=${series.series_id}`);
+                const episodesObj = data.episodes || {};
+                const seasons = Object.keys(episodesObj);
+                const seasonTabs = document.getElementById('season-tabs');
+                seasonTabs.innerHTML = '';
+
+                if (seasons.length === 0) {
+                    document.getElementById('episodes-list').innerHTML = '<div style="padding:15px;">Bölüm bulunamadı.</div>';
+                    return;
+                }
+
+                seasons.forEach((sNum, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = idx === 0 ? 'season-btn active' : 'season-btn';
+                    btn.textContent = `${sNum}. Sezon`;
+                    btn.onclick = () => {
+                        document.querySelectorAll('.season-btn').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        renderSeriesEpisodes(series, episodesObj[sNum]);
+                    };
+                    seasonTabs.appendChild(btn);
+                });
+
+                renderSeriesEpisodes(series, episodesObj[seasons[0]]);
+            } catch (err) {
+                showToast('Dizi bilgisi alınamadı.');
+            }
+        }
+
+        function renderSeriesEpisodes(series, episodes) {
+            const container = document.getElementById('episodes-list');
+            container.innerHTML = '';
+
+            const episodePlaylist = episodes.map(ep => ({
+                title: `${series.name} - ${ep.episode_num}. Bölüm`,
+                subtitle: ep.title || 'Dizi Bölümü',
+                logo: series.cover || '',
+                url: `${config.url}/series/${config.username}/${config.password}/${ep.id}.${ep.container_extension || 'mp4'}`
+            }));
+
+            episodes.forEach((ep, idx) => {
+                const div = document.createElement('div');
+                div.className = 'nav-card';
+                div.innerHTML = `
+                    <strong style="color:var(--neon-cyan); min-width:35px;">B${ep.episode_num}</strong>
+                    <span>${ep.title || `${ep.episode_num}. Bölüm`}</span>
+                `;
+                div.onclick = () => {
+                    document.querySelectorAll('#episodes-list .nav-card').forEach(el => el.classList.remove('active'));
+                    div.classList.add('active');
+                    currentPlaylist = episodePlaylist;
+                    playFromPlaylist(idx);
+                    closeDrawer();
+                };
+                container.appendChild(div);
+            });
+        }
+
+        function backToSeriesList() {
+            document.getElementById('series-detail-view').style.display = 'none';
+            document.getElementById('stream-list-view').style.display = 'flex';
+        }
+
+        /* ==================== OYNATICI & DİREKSİYON TUŞLARI (MEDIASESSION) ==================== */
+        function playFromPlaylist(index) {
+            if (index < 0 || index >= currentPlaylist.length) return;
+            currentStreamIndex = index;
+            const item = currentPlaylist[index];
+            activeStreamUrl = item.url;
+
+            document.getElementById('hud-title').textContent = item.title;
+            document.getElementById('hud-category').textContent = item.subtitle;
+
+            const video = document.getElementById('video-player');
+            if (hls) {
+                hls.destroy();
+                hls = null;
+            }
+
+            if (item.url.endsWith('.m3u8') && Hls.isSupported()) {
+                hls = new Hls();
+                hls.loadSource(item.url);
+                hls.attachMedia(video);
+                hls.on(Hls.Events.MANIFEST_PARSED, () => {
+                    video.play().catch(() => {});
+                });
+                hls.on(Hls.Events.ERROR, (event, data) => {
+                    if (data.fatal) {
+                        showToast('Yayın açılamadı (Format/CORS). Başka kanal deneyin.');
+                    }
+                });
+            } else {
+                video.src = item.url;
+                video.play().catch(() => {});
+            }
+
+            updateMediaSessionMetadata(item);
+        }
+
+        function playNextStream() {
+            if (currentPlaylist.length === 0) return;
+            const nextIndex = (currentStreamIndex + 1) % currentPlaylist.length;
+            playFromPlaylist(nextIndex);
+            showToast(`Sonraki: ${currentPlaylist[nextIndex].title}`);
+            resetHudTimer();
+        }
+
+        function playPrevStream() {
+            if (currentPlaylist.length === 0) return;
+            const prevIndex = (currentStreamIndex - 1 + currentPlaylist.length) % currentPlaylist.length;
+            playFromPlaylist(prevIndex);
+            showToast(`Önceki: ${currentPlaylist[prevIndex].title}`);
+            resetHudTimer();
+        }
+
+        // Araç Direksiyon Tuşları & Bluetooth Medya Kontrolleri Entegrasyonu
+        function setupMediaSessionControls() {
+            if ('mediaSession' in navigator) {
+                navigator.mediaSession.setActionHandler('nexttrack', () => {
+                    playNextStream();
+                });
+                navigator.mediaSession.setActionHandler('previoustrack', () => {
+                    playPrevStream();
+                });
+                navigator.mediaSession.setActionHandler('play', () => {
+                    document.getElementById('video-player').play();
+                });
+                navigator.mediaSession.setActionHandler('pause', () => {
+                    document.getElementById('video-player').pause();
+                });
+            }
+        }
+
+        function updateMediaSessionMetadata(item) {
+            if ('mediaSession' in navigator) {
+                navigator.mediaSession.metadata = new MediaMetadata({
+                    title: item.title,
+                    artist: item.subtitle,
+                    album: 'Neon Car IPTV',
+                    artwork: item.logo ? [{ src: item.logo, sizes: '256x256', type: 'image/png' }] : []
+                });
+            }
+        }
+
+        function copyCurrentUrl() {
+            if (!activeStreamUrl) return;
+            navigator.clipboard.writeText(activeStreamUrl).then(() => {
+                showToast('Aktif yayın linki kopyalandı!');
+            });
+        }
+    </script>
+</body>
+</html>
