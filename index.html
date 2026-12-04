@@ -61,7 +61,7 @@
             border-radius: 20px;
             padding: 28px;
             width: 100%;
-            max-width: 470px;
+            max-width: 460px;
             max-height: 92vh;
             overflow-y: auto;
         }
@@ -449,7 +449,7 @@
     <div id="login-screen">
         <div class="login-box">
             <div class="neon-title">NEON CAR IPTV</div>
-            <p>Kendi Cloudflare Worker köprün veya proxy ile HTTP sunuculara bağlan.</p>
+            <p>Worker köprüsü ile güvenli ve kesintisiz yayın deneyimi.</p>
             
             <form id="login-form">
                 <div class="input-group">
@@ -469,12 +469,12 @@
                     <input type="password" id="password" placeholder="Şifre" required>
                 </div>
                 <div class="input-group">
-                    <label>Cloudflare Worker / Proxy URL</label>
-                    <input type="url" id="custom-proxy" placeholder="https://senin-worker.workers.dev">
+                    <label>Worker / Proxy Adresi</label>
+                    <input type="url" id="custom-proxy" required>
                 </div>
                 <label class="proxy-toggle">
                     <input type="checkbox" id="use-proxy" checked>
-                    <span>Proxy / Worker Köprüsünü Kullan</span>
+                    <span>Worker Köprüsünü Kullan</span>
                 </label>
                 <button type="submit" class="btn-neon">SİSTEMİ BAŞLAT</button>
             </form>
@@ -554,8 +554,7 @@
     <div id="toast"></div>
 
     <script>
-        // İstersen kendi Cloudflare Worker adresini buraya kalıcı yazabilirsin:
-        const DEFAULT_WORKER_URL = '';
+        const DEFAULT_WORKER_URL = 'https://iptv-kopru.onurergn16.workers.dev';
 
         let config = null;
         let currentTab = 'live';
@@ -569,15 +568,8 @@
         let hls = null;
         let hudTimeout = null;
 
-        const FALLBACK_PROXIES = [
-            'https://corsproxy.io/?url=',
-            'https://api.allorigins.win/raw?url='
-        ];
-
         window.onload = () => {
-            if (DEFAULT_WORKER_URL) {
-                document.getElementById('custom-proxy').value = DEFAULT_WORKER_URL;
-            }
+            document.getElementById('custom-proxy').value = DEFAULT_WORKER_URL;
             renderSavedProfiles();
             setupMediaSessionControls();
         };
@@ -656,7 +648,7 @@
                     document.getElementById('password').value = p.password || '';
                     document.getElementById('custom-proxy').value = p.customProxy || DEFAULT_WORKER_URL;
                     document.getElementById('use-proxy').checked = p.useProxy !== false;
-                    connectWithProfile(p, idx);
+                    connectWithProfile(p);
                 };
                 list.appendChild(div);
             });
@@ -665,9 +657,18 @@
         function normalizeProxyBase(raw) {
             if (!raw) return '';
             let clean = raw.trim();
+            if (!clean.startsWith('http://') && !clean.startsWith('https://')) {
+                clean = 'https://' + clean;
+            }
             if (clean.endsWith('/')) clean = clean.slice(0, -1);
             if (!clean.includes('?')) clean += '?url=';
             return clean;
+        }
+
+        function wrapWithProxy(targetUrl) {
+            if (!config || !config.useProxy) return targetUrl;
+            const base = normalizeProxyBase(config.customProxy || DEFAULT_WORKER_URL);
+            return base ? `${base}${encodeURIComponent(targetUrl)}` : targetUrl;
         }
 
         document.getElementById('login-form').addEventListener('submit', (e) => {
@@ -682,53 +683,35 @@
                 url: url,
                 username: document.getElementById('username').value.trim(),
                 password: document.getElementById('password').value.trim(),
-                customProxy: document.getElementById('custom-proxy').value.trim(),
+                customProxy: document.getElementById('custom-proxy').value.trim() || DEFAULT_WORKER_URL,
                 useProxy: document.getElementById('use-proxy').checked
             };
 
-            const idx = saveProfile(profile);
-            connectWithProfile(profile, idx);
+            saveProfile(profile);
+            connectWithProfile(profile);
         });
 
         async function apiFetch(endpoint) {
             const sep = endpoint ? `&${endpoint}` : '';
             const targetUrl = `${config.url}/player_api.php?username=${encodeURIComponent(config.username)}&password=${encodeURIComponent(config.password)}${sep}`;
-            const candidates = [];
+            const fetchUrl = wrapWithProxy(targetUrl);
 
-            if (config.useProxy) {
-                const customBase = normalizeProxyBase(config.customProxy || DEFAULT_WORKER_URL);
-                if (customBase) {
-                    candidates.push(`${customBase}${encodeURIComponent(targetUrl)}`);
-                }
-                FALLBACK_PROXIES.forEach(p => candidates.push(`${p}${encodeURIComponent(targetUrl)}`));
+            const res = await fetch(fetchUrl, { cache: 'no-store' });
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status}`);
             }
-            candidates.push(targetUrl);
-
-            const errors = [];
-            for (const candidateUrl of candidates) {
-                try {
-                    const res = await fetch(candidateUrl, { cache: 'no-store' });
-                    if (!res.ok) {
-                        errors.push(`${new URL(candidateUrl).hostname}: HTTP ${res.status}`);
-                        continue;
-                    }
-                    const text = await res.text();
-                    try {
-                        return JSON.parse(text);
-                    } catch {
-                        errors.push(`${new URL(candidateUrl).hostname}: JSON dışı yanıt (${text.slice(0, 60)})`);
-                    }
-                } catch (err) {
-                    errors.push(`${new URL(candidateUrl).hostname}: ${err.message}`);
-                }
+            const text = await res.text();
+            try {
+                return JSON.parse(text);
+            } catch {
+                throw new Error(`JSON dışı yanıt: ${text.slice(0, 80)}`);
             }
-            throw new Error(errors.join(' | '));
         }
 
         async function connectWithProfile(profile) {
             config = profile;
             clearError();
-            showToast('Sunucuya bağlanılıyor...');
+            showToast('Worker üzerinden bağlanılıyor...');
 
             try {
                 const authData = await apiFetch('');
@@ -739,12 +722,12 @@
                     switchTab('live');
                     showToast('Bağlantı başarılı!');
                 } else {
-                    showError('Sunucuya ulaşıldı ancak kullanıcı adı veya şifre doğrulanamadı.');
+                    showError('Sunucuya bağlanıldı ancak kullanıcı adı veya şifre doğrulanamadı.');
                 }
             } catch (err) {
                 showError(
-                    `<strong>Bağlantı Kurulamadı</strong><br>` +
-                    `Genel ücretsiz proxy'ler HTTP IPTV sunucularını veya portları engelleyebilir. Kendi ücretsiz Cloudflare Worker adresini girerek dene.<br><br>` +
+                    `<strong>Bağlantı Hatası</strong><br>` +
+                    `Worker adresi veya IPTV sunucu adresi/portu kontrol edilmeli.<br><br>` +
                     `<strong>Detay:</strong> ${err.message}`
                 );
             }
@@ -810,7 +793,7 @@
                     loadStreamsByCategory(categories[0].category_id);
                 }
             } catch (err) {
-                showToast('Kategoriler yüklenemedi.');
+                showToast('Kategoriler yüklenemedi: ' + err.message);
             }
         }
 
@@ -866,7 +849,7 @@
                 filteredStreams = allStreams;
                 renderStreams(allStreams);
             } catch (err) {
-                showToast('Yayınlar alınamadı.');
+                showToast('Yayınlar alınamadı: ' + err.message);
             }
         }
 
@@ -993,6 +976,40 @@
             document.getElementById('stream-list-view').style.display = 'flex';
         }
 
+        function startPlayerWithSource(sourceUrl, fallbackUrl) {
+            const video = document.getElementById('video-player');
+            if (hls) {
+                hls.destroy();
+                hls = null;
+            }
+
+            if (sourceUrl.includes('.m3u8') && Hls.isSupported()) {
+                hls = new Hls();
+                hls.loadSource(sourceUrl);
+                hls.attachMedia(video);
+                hls.on(Hls.Events.MANIFEST_PARSED, () => {
+                    video.play().catch(() => {});
+                });
+                hls.on(Hls.Events.ERROR, (event, data) => {
+                    if (data.fatal) {
+                        if (fallbackUrl && sourceUrl !== fallbackUrl) {
+                            startPlayerWithSource(fallbackUrl, null);
+                        } else {
+                            showToast('Akış oynatılamadı. 📋 ile linki kopyalayıp oynatıcıda açabilirsin.');
+                        }
+                    }
+                });
+            } else {
+                video.src = sourceUrl;
+                video.onerror = () => {
+                    if (fallbackUrl && sourceUrl !== fallbackUrl) {
+                        startPlayerWithSource(fallbackUrl, null);
+                    }
+                };
+                video.play().catch(() => {});
+            }
+        }
+
         function playFromPlaylist(index) {
             if (index < 0 || index >= currentPlaylist.length) return;
             currentStreamIndex = index;
@@ -1002,25 +1019,14 @@
             document.getElementById('hud-title').textContent = item.title;
             document.getElementById('hud-category').textContent = item.subtitle;
 
-            const video = document.getElementById('video-player');
-            if (hls) {
-                hls.destroy();
-                hls = null;
-            }
+            // Doğrudan akış ve Worker üzerinden akış seçenekleri
+            const directUrl = item.url;
+            const proxiedUrl = wrapWithProxy(item.url);
 
-            if (item.url.endsWith('.m3u8') && Hls.isSupported()) {
-                hls = new Hls();
-                hls.loadSource(item.url);
-                hls.attachMedia(video);
-                hls.on(Hls.Events.MANIFEST_PARSED, () => { video.play().catch(() => {}); });
-                hls.on(Hls.Events.ERROR, (event, data) => {
-                    if (data.fatal) {
-                        showToast('Yayın HTTPS/HTTP veya format nedeniyle oynatılamadı. 📋 ile linki kopyalayabilirsiniz.');
-                    }
-                });
+            if (item.url.endsWith('.m3u8') && config && config.useProxy) {
+                startPlayerWithSource(proxiedUrl, directUrl);
             } else {
-                video.src = item.url;
-                video.play().catch(() => {});
+                startPlayerWithSource(directUrl, proxiedUrl);
             }
 
             updateMediaSessionMetadata(item);
