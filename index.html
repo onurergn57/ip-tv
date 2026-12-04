@@ -37,7 +37,6 @@
             user-select: none;
         }
 
-        /* Özel Kaydırma Çubuğu */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -50,7 +49,6 @@
             border-radius: 10px;
         }
 
-        /* ==================== GİRİŞ EKRANI ==================== */
         #login-screen {
             position: fixed;
             inset: 0;
@@ -124,7 +122,7 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            margin-bottom: 20px;
+            margin-bottom: 14px;
             font-size: 0.85rem;
             color: var(--text-muted);
             cursor: pointer;
@@ -178,7 +176,6 @@
             border-color: var(--neon-cyan);
         }
 
-        /* ==================== ANA EKRAN & OYNATICI ==================== */
         #main-stage {
             position: relative;
             width: 100vw;
@@ -194,7 +191,6 @@
             background: #000;
         }
 
-        /* Üst Yüzen HUD Bar (Otomatik gizlenebilir veya sabit) */
         .top-hud {
             position: absolute;
             top: 0;
@@ -289,7 +285,6 @@
             background: linear-gradient(135deg, rgba(0, 242, 254, 0.2), rgba(168, 85, 247, 0.2));
         }
 
-        /* ==================== YÜZEN MENÜ ÇEKMECESİ (OVERLAY DRAWER) ==================== */
         #drawer-backdrop {
             position: fixed;
             inset: 0;
@@ -321,7 +316,6 @@
             transform: translateX(0);
         }
 
-        /* Çekmece Üst Sekmeler */
         .drawer-header {
             padding: 14px 16px;
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
@@ -383,7 +377,6 @@
             color: var(--neon-cyan);
         }
 
-        /* Çekmece İçi 2 Sütunlu Yapı (Kategori + İçerik) */
         .drawer-body {
             display: grid;
             grid-template-columns: 220px 1fr;
@@ -465,7 +458,6 @@
             flex-shrink: 0;
         }
 
-        /* Dizi Bölüm Seçim Ekranı (Çekmece İçinde) */
         .series-detail-view {
             display: none;
             flex-direction: column;
@@ -510,7 +502,6 @@
             background: rgba(168, 85, 247, 0.25);
         }
 
-        /* Alt Bilgilendirme / Toast */
         #toast {
             position: fixed;
             bottom: 24px;
@@ -529,7 +520,6 @@
             text-align: center;
         }
 
-        /* Küçük Ekranlar İçin Düzenleme */
         @media (max-width: 680px) {
             #overlay-drawer {
                 width: 96vw;
@@ -549,7 +539,6 @@
 </head>
 <body>
 
-    <!-- ==================== GİRİŞ / PROFİL EKRANI ==================== -->
     <div id="login-screen">
         <div class="login-box">
             <div class="neon-title">NEON CAR IPTV</div>
@@ -572,9 +561,13 @@
                     <label>Şifre</label>
                     <input type="password" id="password" placeholder="Şifre" required>
                 </div>
+                <div class="input-group">
+                    <label>Özel Proxy Adresi (İsteğe Bağlı)</label>
+                    <input type="url" id="custom-proxy" placeholder="Boş bırakılırsa otomatik proxy zinciri denenir">
+                </div>
                 <label class="proxy-toggle">
                     <input type="checkbox" id="use-proxy" checked>
-                    <span>HTTPS/CORS Engelini Aş (GitHub Pages için önerilir)</span>
+                    <span>Otomatik Proxy / HTTPS Köprüsü Kullan</span>
                 </label>
                 <button type="submit" class="btn-neon">SİSTEMİ BAŞLAT</button>
             </form>
@@ -586,11 +579,9 @@
         </div>
     </div>
 
-    <!-- ==================== TAM EKRAN OYNATICI SAHNESİ ==================== -->
     <div id="main-stage" onclick="toggleHud()">
         <video id="video-player" controls playsinline></video>
 
-        <!-- Üst Yüzen Kontrol Barı -->
         <div class="top-hud" id="top-hud" onclick="event.stopPropagation()">
             <div class="now-playing-badge">
                 <div class="live-dot"></div>
@@ -601,14 +592,13 @@
             </div>
 
             <div class="hud-controls">
-                <button class="car-btn" onclick="playPrevStream()" title="Önceki Kanal (Direksiyon Geri)">⏮</button>
-                <button class="car-btn" onclick="playNextStream()" title="Sonraki Kanal (Direksiyon İleri)">⏭</button>
+                <button class="car-btn" onclick="playPrevStream()" title="Önceki Kanal">⏮</button>
+                <button class="car-btn" onclick="playNextStream()" title="Sonraki Kanal">⏭</button>
                 <button class="car-btn primary-glow" onclick="openDrawer()">☰ Kanal Listesi</button>
             </div>
         </div>
     </div>
 
-    <!-- ==================== YÜZEN KANAL / İÇERİK ÇEKMECESİ ==================== -->
     <div id="drawer-backdrop" onclick="closeDrawer()"></div>
     
     <aside id="overlay-drawer">
@@ -626,7 +616,6 @@
         </div>
 
         <div class="drawer-body">
-            <!-- Sol Sütun: Kategoriler -->
             <div class="col-panel">
                 <div class="search-wrap">
                     <input type="text" id="cat-search" placeholder="Kategori ara..." oninput="filterCategories()">
@@ -634,9 +623,7 @@
                 <div class="scroll-list" id="category-list"></div>
             </div>
 
-            <!-- Sağ Sütun: Kanallar / Filmler / Diziler -->
             <div class="col-panel">
-                <!-- Normal Liste Görünümü -->
                 <div id="stream-list-view" style="display: flex; flex-direction: column; height: 100%; overflow: hidden;">
                     <div class="search-wrap">
                         <input type="text" id="stream-search" placeholder="İçerik ara..." oninput="filterStreams()">
@@ -644,7 +631,6 @@
                     <div class="scroll-list" id="stream-list"></div>
                 </div>
 
-                <!-- Dizi Bölüm Seçim Görünümü (Geri Tuşlu) -->
                 <div class="series-detail-view" id="series-detail-view">
                     <div class="back-bar" onclick="backToSeriesList()">
                         <span>⬅ Dizilere Geri Dön</span>
@@ -665,15 +651,17 @@
         let activeCategoryName = 'Tümü';
         let allStreams = [];
         let filteredStreams = [];
-        let currentPlaylist = []; // Direksiyon ileri/geri tuşları için aktif çalma listesi
+        let currentPlaylist = [];
         let currentStreamIndex = -1;
         let activeStreamUrl = '';
         let hls = null;
         let hudTimeout = null;
 
-        const CORS_PROXY = 'https://corsproxy.io/?';
+        const FALLBACK_PROXIES = [
+            'https://corsproxy.io/?url=',
+            'https://api.allorigins.win/raw?url='
+        ];
 
-        // Sayfa açıldığında otomatik giriş kontrolü
         window.onload = () => {
             renderSavedProfiles();
             const lastProfileIndex = localStorage.getItem('xtream_last_active');
@@ -753,11 +741,17 @@
             let url = document.getElementById('server-url').value.trim();
             if (url.endsWith('/')) url = url.slice(0, -1);
 
+            let customProxy = document.getElementById('custom-proxy').value.trim();
+            if (customProxy && !customProxy.endsWith('=') && !customProxy.endsWith('/')) {
+                customProxy += '?url=';
+            }
+
             const profile = {
                 name: document.getElementById('profile-name').value.trim(),
                 url: url,
                 username: document.getElementById('username').value.trim(),
                 password: document.getElementById('password').value.trim(),
+                customProxy: customProxy,
                 useProxy: document.getElementById('use-proxy').checked
             };
 
@@ -767,10 +761,28 @@
 
         async function apiFetch(endpoint) {
             const targetUrl = `${config.url}/player_api.php?username=${encodeURIComponent(config.username)}&password=${encodeURIComponent(config.password)}&${endpoint}`;
-            const fetchUrl = config.useProxy ? `${CORS_PROXY}${encodeURIComponent(targetUrl)}` : targetUrl;
-            const res = await fetch(fetchUrl);
-            if (!res.ok) throw new Error('Sunucu yanıt vermedi');
-            return await res.json();
+            const candidates = [];
+
+            if (config.useProxy) {
+                if (config.customProxy) {
+                    candidates.push(`${config.customProxy}${encodeURIComponent(targetUrl)}`);
+                }
+                FALLBACK_PROXIES.forEach(p => candidates.push(`${p}${encodeURIComponent(targetUrl)}`));
+            }
+            candidates.push(targetUrl);
+
+            let lastError = null;
+            for (const candidateUrl of candidates) {
+                try {
+                    const res = await fetch(candidateUrl, { cache: 'no-store' });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const data = await res.json();
+                    if (data) return data;
+                } catch (err) {
+                    lastError = err;
+                }
+            }
+            throw lastError || new Error('Sunucuya erişilemedi');
         }
 
         async function connectWithProfile(profile, idx) {
@@ -790,7 +802,7 @@
                     showToast('Hatalı kullanıcı adı veya şifre!');
                 }
             } catch (err) {
-                showToast('Bağlantı hatası! Proxy ayarını kontrol edin.');
+                showToast('Bağlantı hatası! Sunucu HTTP ise tarayıcı/proxy engelleyebilir.');
             }
         }
 
@@ -800,7 +812,6 @@
             document.getElementById('login-screen').style.display = 'flex';
         }
 
-        /* ==================== ÇEKMECE & HUD KONTROLLERİ ==================== */
         function openDrawer() {
             document.getElementById('drawer-backdrop').style.display = 'block';
             document.getElementById('overlay-drawer').classList.add('open');
@@ -833,7 +844,6 @@
             }, 5000);
         }
 
-        /* ==================== KATEGORİ & İÇERİK YÖNETİMİ ==================== */
         async function switchTab(type) {
             currentTab = type;
             document.querySelectorAll('.mode-pill').forEach(btn => {
@@ -972,7 +982,6 @@
             }
         }
 
-        /* ==================== DİZİ SEZON / BÖLÜM EKRANI ==================== */
         async function openSeriesDetails(series) {
             document.getElementById('stream-list-view').style.display = 'none';
             document.getElementById('series-detail-view').style.display = 'flex';
@@ -1042,7 +1051,6 @@
             document.getElementById('stream-list-view').style.display = 'flex';
         }
 
-        /* ==================== OYNATICI & DİREKSİYON TUŞLARI (MEDIASESSION) ==================== */
         function playFromPlaylist(index) {
             if (index < 0 || index >= currentPlaylist.length) return;
             currentStreamIndex = index;
@@ -1067,7 +1075,7 @@
                 });
                 hls.on(Hls.Events.ERROR, (event, data) => {
                     if (data.fatal) {
-                        showToast('Yayın açılamadı (Format/CORS). Başka kanal deneyin.');
+                        showToast('Yayın HTTPS/HTTP veya format nedeniyle oynatılamadı. 📋 ile linki kopyalayıp oynatıcıda açın.');
                     }
                 });
             } else {
@@ -1094,7 +1102,6 @@
             resetHudTimer();
         }
 
-        // Araç Direksiyon Tuşları & Bluetooth Medya Kontrolleri Entegrasyonu
         function setupMediaSessionControls() {
             if ('mediaSession' in navigator) {
                 navigator.mediaSession.setActionHandler('nexttrack', () => {
