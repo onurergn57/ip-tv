@@ -8,12 +8,10 @@
     <style>
         :root {
             --bg-base: #07090e;
-            --bg-glass: rgba(15, 21, 35, 0.88);
-            --bg-card: rgba(25, 34, 56, 0.75);
+            --bg-glass: rgba(15, 21, 35, 0.9);
             --neon-cyan: #00f2fe;
             --neon-blue: #4facfe;
             --neon-purple: #a855f7;
-            --neon-pink: #ec4899;
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
             --border-glow: rgba(0, 242, 254, 0.25);
@@ -37,13 +35,8 @@
             user-select: none;
         }
 
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: rgba(0, 0, 0, 0.3);
-        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.3); }
         ::-webkit-scrollbar-thumb {
             background: linear-gradient(180deg, var(--neon-cyan), var(--neon-purple));
             border-radius: 10px;
@@ -66,50 +59,46 @@
             border: 1px solid var(--border-glow);
             box-shadow: 0 0 40px rgba(0, 242, 254, 0.12);
             border-radius: 20px;
-            padding: 32px;
+            padding: 28px;
             width: 100%;
-            max-width: 460px;
+            max-width: 470px;
             max-height: 92vh;
             overflow-y: auto;
         }
 
         .neon-title {
-            font-size: 1.7rem;
+            font-size: 1.65rem;
             font-weight: 800;
             background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             margin-bottom: 6px;
-            letter-spacing: 0.5px;
         }
 
         .login-box p {
             color: var(--text-muted);
-            font-size: 0.9rem;
-            margin-bottom: 22px;
+            font-size: 0.88rem;
+            margin-bottom: 18px;
         }
 
-        .input-group {
-            margin-bottom: 16px;
-        }
+        .input-group { margin-bottom: 14px; }
 
         .input-group label {
             display: block;
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             color: var(--neon-cyan);
-            margin-bottom: 6px;
+            margin-bottom: 5px;
             font-weight: 600;
         }
 
         .input-group input {
             width: 100%;
-            padding: 13px 16px;
+            padding: 12px 14px;
             background: rgba(0, 0, 0, 0.45);
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.14);
             border-radius: 12px;
             color: white;
-            font-size: 1rem;
-            transition: all 0.25s;
+            font-size: 0.95rem;
         }
 
         .input-group input:focus {
@@ -122,7 +111,7 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            margin-bottom: 14px;
+            margin-bottom: 16px;
             font-size: 0.85rem;
             color: var(--text-muted);
             cursor: pointer;
@@ -141,21 +130,29 @@
             color: white;
             border: none;
             border-radius: 12px;
-            font-size: 1.05rem;
+            font-size: 1rem;
             font-weight: 700;
             cursor: pointer;
             box-shadow: 0 4px 20px rgba(168, 85, 247, 0.4);
-            transition: transform 0.15s, box-shadow 0.2s;
         }
 
-        .btn-neon:active {
-            transform: scale(0.98);
+        .error-box {
+            margin-top: 14px;
+            padding: 12px;
+            border-radius: 12px;
+            background: rgba(239, 68, 68, 0.14);
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            color: #fca5a5;
+            font-size: 0.82rem;
+            line-height: 1.45;
+            display: none;
+            word-break: break-word;
         }
 
         .saved-list {
-            margin-top: 24px;
+            margin-top: 20px;
             border-top: 1px solid rgba(255, 255, 255, 0.1);
-            padding-top: 16px;
+            padding-top: 14px;
         }
 
         .profile-chip {
@@ -164,16 +161,10 @@
             align-items: center;
             background: rgba(255, 255, 255, 0.05);
             border: 1px solid rgba(0, 242, 254, 0.2);
-            padding: 12px 16px;
+            padding: 11px 14px;
             border-radius: 12px;
-            margin-top: 10px;
+            margin-top: 8px;
             cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .profile-chip:hover {
-            background: rgba(0, 242, 254, 0.12);
-            border-color: var(--neon-cyan);
         }
 
         #main-stage {
@@ -193,9 +184,7 @@
 
         .top-hud {
             position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
+            top: 0; left: 0; right: 0;
             padding: 14px 20px;
             background: linear-gradient(180deg, rgba(7, 9, 14, 0.92) 0%, rgba(7, 9, 14, 0) 100%);
             display: flex;
@@ -224,38 +213,18 @@
         }
 
         .live-dot {
-            width: 10px;
-            height: 10px;
+            width: 10px; height: 10px;
             border-radius: 50%;
             background: var(--neon-cyan);
             box-shadow: 0 0 10px var(--neon-cyan);
             flex-shrink: 0;
         }
 
-        .channel-meta {
-            overflow: hidden;
-            white-space: nowrap;
-            text-overflow: ellipsis;
-        }
+        .channel-meta { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+        .channel-meta h3 { font-size: 1rem; font-weight: 700; color: #fff; overflow: hidden; text-overflow: ellipsis; }
+        .channel-meta span { font-size: 0.78rem; color: var(--neon-cyan); }
 
-        .channel-meta h3 {
-            font-size: 1rem;
-            font-weight: 700;
-            color: #fff;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .channel-meta span {
-            font-size: 0.78rem;
-            color: var(--neon-cyan);
-        }
-
-        .hud-controls {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
+        .hud-controls { display: flex; align-items: center; gap: 10px; }
 
         .car-btn {
             background: var(--bg-glass);
@@ -272,11 +241,6 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
-            transition: all 0.2s;
-        }
-
-        .car-btn:active {
-            transform: scale(0.94);
         }
 
         .car-btn.primary-glow {
@@ -296,9 +260,7 @@
 
         #overlay-drawer {
             position: fixed;
-            top: 0;
-            left: 0;
-            bottom: 0;
+            top: 0; left: 0; bottom: 0;
             width: 88vw;
             max-width: 760px;
             background: var(--bg-glass);
@@ -312,9 +274,7 @@
             transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        #overlay-drawer.open {
-            transform: translateX(0);
-        }
+        #overlay-drawer.open { transform: translateX(0); }
 
         .drawer-header {
             padding: 14px 16px;
@@ -331,7 +291,6 @@
             background: rgba(0, 0, 0, 0.5);
             padding: 4px;
             border-radius: 14px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
             gap: 4px;
         }
 
@@ -344,23 +303,17 @@
             font-size: 0.9rem;
             border-radius: 10px;
             cursor: pointer;
-            transition: all 0.2s;
         }
 
         .mode-pill.active {
             background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
             color: #fff;
-            box-shadow: 0 0 15px rgba(79, 172, 254, 0.4);
         }
 
-        .drawer-actions {
-            display: flex;
-            gap: 8px;
-        }
+        .drawer-actions { display: flex; gap: 8px; }
 
         .icon-btn {
-            width: 44px;
-            height: 44px;
+            width: 44px; height: 44px;
             border-radius: 12px;
             border: 1px solid rgba(255, 255, 255, 0.15);
             background: rgba(255, 255, 255, 0.06);
@@ -370,11 +323,6 @@
             display: flex;
             align-items: center;
             justify-content: center;
-        }
-
-        .icon-btn:hover {
-            border-color: var(--neon-cyan);
-            color: var(--neon-cyan);
         }
 
         .drawer-body {
@@ -391,14 +339,9 @@
             border-right: 1px solid rgba(255, 255, 255, 0.08);
         }
 
-        .col-panel:last-child {
-            border-right: none;
-        }
+        .col-panel:last-child { border-right: none; }
 
-        .search-wrap {
-            padding: 10px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-        }
+        .search-wrap { padding: 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
 
         .search-wrap input {
             width: 100%;
@@ -410,16 +353,7 @@
             font-size: 0.9rem;
         }
 
-        .search-wrap input:focus {
-            outline: none;
-            border-color: var(--neon-cyan);
-        }
-
-        .scroll-list {
-            flex: 1;
-            overflow-y: auto;
-            padding: 8px;
-        }
+        .scroll-list { flex: 1; overflow-y: auto; padding: 8px; }
 
         .nav-card {
             padding: 13px 14px;
@@ -427,17 +361,11 @@
             margin-bottom: 6px;
             cursor: pointer;
             font-size: 0.95rem;
-            font-weight: 500;
             display: flex;
             align-items: center;
             gap: 12px;
             background: rgba(255, 255, 255, 0.02);
             border: 1px solid transparent;
-            transition: all 0.15s;
-        }
-
-        .nav-card:hover {
-            background: rgba(255, 255, 255, 0.08);
         }
 
         .nav-card.active {
@@ -445,12 +373,10 @@
             border-color: var(--neon-cyan);
             color: #fff;
             font-weight: 700;
-            box-shadow: inset 3px 0 0 var(--neon-cyan);
         }
 
         .ch-logo {
-            width: 36px;
-            height: 36px;
+            width: 36px; height: 36px;
             object-fit: contain;
             background: rgba(0, 0, 0, 0.4);
             border-radius: 8px;
@@ -458,12 +384,7 @@
             flex-shrink: 0;
         }
 
-        .series-detail-view {
-            display: none;
-            flex-direction: column;
-            height: 100%;
-            overflow: hidden;
-        }
+        .series-detail-view { display: none; flex-direction: column; height: 100%; overflow: hidden; }
 
         .back-bar {
             padding: 10px 14px;
@@ -497,10 +418,7 @@
             cursor: pointer;
         }
 
-        .season-btn.active {
-            border-color: var(--neon-purple);
-            background: rgba(168, 85, 247, 0.25);
-        }
+        .season-btn.active { border-color: var(--neon-purple); background: rgba(168, 85, 247, 0.25); }
 
         #toast {
             position: fixed;
@@ -509,11 +427,10 @@
             transform: translateX(-50%);
             background: var(--bg-glass);
             border: 1px solid var(--neon-cyan);
-            box-shadow: 0 0 25px rgba(0, 242, 254, 0.35);
             color: #fff;
             padding: 12px 24px;
             border-radius: 50px;
-            font-size: 0.95rem;
+            font-size: 0.92rem;
             font-weight: 600;
             z-index: 300;
             display: none;
@@ -521,19 +438,9 @@
         }
 
         @media (max-width: 680px) {
-            #overlay-drawer {
-                width: 96vw;
-            }
-            .drawer-body {
-                grid-template-columns: 145px 1fr;
-            }
-            .nav-card {
-                padding: 11px 10px;
-                font-size: 0.85rem;
-            }
-            .now-playing-badge {
-                max-width: 45vw;
-            }
+            #overlay-drawer { width: 96vw; }
+            .drawer-body { grid-template-columns: 145px 1fr; }
+            .now-playing-badge { max-width: 45vw; }
         }
     </style>
 </head>
@@ -542,7 +449,7 @@
     <div id="login-screen">
         <div class="login-box">
             <div class="neon-title">NEON CAR IPTV</div>
-            <p>Araç ve web ekranı için tasarlanmış kesintisiz medya oynatıcı.</p>
+            <p>Kendi Cloudflare Worker köprün veya proxy ile HTTP sunuculara bağlan.</p>
             
             <form id="login-form">
                 <div class="input-group">
@@ -562,18 +469,20 @@
                     <input type="password" id="password" placeholder="Şifre" required>
                 </div>
                 <div class="input-group">
-                    <label>Özel Proxy Adresi (İsteğe Bağlı)</label>
-                    <input type="url" id="custom-proxy" placeholder="Boş bırakılırsa otomatik proxy zinciri denenir">
+                    <label>Cloudflare Worker / Proxy URL</label>
+                    <input type="url" id="custom-proxy" placeholder="https://senin-worker.workers.dev">
                 </div>
                 <label class="proxy-toggle">
                     <input type="checkbox" id="use-proxy" checked>
-                    <span>Otomatik Proxy / HTTPS Köprüsü Kullan</span>
+                    <span>Proxy / Worker Köprüsünü Kullan</span>
                 </label>
                 <button type="submit" class="btn-neon">SİSTEMİ BAŞLAT</button>
             </form>
 
+            <div class="error-box" id="login-error"></div>
+
             <div class="saved-list" id="saved-profiles-section" style="display: none;">
-                <span style="font-size: 0.82rem; color: var(--neon-cyan); font-weight: 700;">KAYITLI HESAPLAR (TEK TIKLA BAĞLAN)</span>
+                <span style="font-size: 0.82rem; color: var(--neon-cyan); font-weight: 700;">KAYITLI HESAPLAR</span>
                 <div id="profiles-list"></div>
             </div>
         </div>
@@ -645,6 +554,9 @@
     <div id="toast"></div>
 
     <script>
+        // İstersen kendi Cloudflare Worker adresini buraya kalıcı yazabilirsin:
+        const DEFAULT_WORKER_URL = '';
+
         let config = null;
         let currentTab = 'live';
         let categories = [];
@@ -663,23 +575,31 @@
         ];
 
         window.onload = () => {
-            renderSavedProfiles();
-            const lastProfileIndex = localStorage.getItem('xtream_last_active');
-            const profiles = getSavedProfiles();
-            if (lastProfileIndex !== null && profiles[lastProfileIndex]) {
-                connectWithProfile(profiles[lastProfileIndex], parseInt(lastProfileIndex));
+            if (DEFAULT_WORKER_URL) {
+                document.getElementById('custom-proxy').value = DEFAULT_WORKER_URL;
             }
+            renderSavedProfiles();
             setupMediaSessionControls();
         };
+
+        function showError(msg) {
+            const box = document.getElementById('login-error');
+            box.innerHTML = msg;
+            box.style.display = 'block';
+        }
+
+        function clearError() {
+            const box = document.getElementById('login-error');
+            box.style.display = 'none';
+            box.innerHTML = '';
+        }
 
         function showToast(msg) {
             const toast = document.getElementById('toast');
             toast.textContent = msg;
             toast.style.display = 'block';
             clearTimeout(toast.timer);
-            toast.timer = setTimeout(() => {
-                toast.style.display = 'none';
-            }, 3500);
+            toast.timer = setTimeout(() => { toast.style.display = 'none'; }, 3500);
         }
 
         function getSavedProfiles() {
@@ -696,7 +616,6 @@
                 idx = profiles.length - 1;
             }
             localStorage.setItem('xtream_profiles', JSON.stringify(profiles));
-            localStorage.setItem('xtream_last_active', idx);
             return idx;
         }
 
@@ -705,7 +624,6 @@
             let profiles = getSavedProfiles();
             profiles.splice(index, 1);
             localStorage.setItem('xtream_profiles', JSON.stringify(profiles));
-            localStorage.removeItem('xtream_last_active');
             renderSavedProfiles();
         }
 
@@ -731,27 +649,40 @@
                     </div>
                     <button onclick="deleteProfile(${idx}, event)" style="background:none; border:none; color:var(--danger); font-size:1.1rem; cursor:pointer; padding:4px 8px;">✕</button>
                 `;
-                div.onclick = () => connectWithProfile(p, idx);
+                div.onclick = () => {
+                    document.getElementById('profile-name').value = p.name || '';
+                    document.getElementById('server-url').value = p.url || '';
+                    document.getElementById('username').value = p.username || '';
+                    document.getElementById('password').value = p.password || '';
+                    document.getElementById('custom-proxy').value = p.customProxy || DEFAULT_WORKER_URL;
+                    document.getElementById('use-proxy').checked = p.useProxy !== false;
+                    connectWithProfile(p, idx);
+                };
                 list.appendChild(div);
             });
         }
 
+        function normalizeProxyBase(raw) {
+            if (!raw) return '';
+            let clean = raw.trim();
+            if (clean.endsWith('/')) clean = clean.slice(0, -1);
+            if (!clean.includes('?')) clean += '?url=';
+            return clean;
+        }
+
         document.getElementById('login-form').addEventListener('submit', (e) => {
             e.preventDefault();
+            clearError();
+
             let url = document.getElementById('server-url').value.trim();
             if (url.endsWith('/')) url = url.slice(0, -1);
-
-            let customProxy = document.getElementById('custom-proxy').value.trim();
-            if (customProxy && !customProxy.endsWith('=') && !customProxy.endsWith('/')) {
-                customProxy += '?url=';
-            }
 
             const profile = {
                 name: document.getElementById('profile-name').value.trim(),
                 url: url,
                 username: document.getElementById('username').value.trim(),
                 password: document.getElementById('password').value.trim(),
-                customProxy: customProxy,
+                customProxy: document.getElementById('custom-proxy').value.trim(),
                 useProxy: document.getElementById('use-proxy').checked
             };
 
@@ -760,54 +691,68 @@
         });
 
         async function apiFetch(endpoint) {
-            const targetUrl = `${config.url}/player_api.php?username=${encodeURIComponent(config.username)}&password=${encodeURIComponent(config.password)}&${endpoint}`;
+            const sep = endpoint ? `&${endpoint}` : '';
+            const targetUrl = `${config.url}/player_api.php?username=${encodeURIComponent(config.username)}&password=${encodeURIComponent(config.password)}${sep}`;
             const candidates = [];
 
             if (config.useProxy) {
-                if (config.customProxy) {
-                    candidates.push(`${config.customProxy}${encodeURIComponent(targetUrl)}`);
+                const customBase = normalizeProxyBase(config.customProxy || DEFAULT_WORKER_URL);
+                if (customBase) {
+                    candidates.push(`${customBase}${encodeURIComponent(targetUrl)}`);
                 }
                 FALLBACK_PROXIES.forEach(p => candidates.push(`${p}${encodeURIComponent(targetUrl)}`));
             }
             candidates.push(targetUrl);
 
-            let lastError = null;
+            const errors = [];
             for (const candidateUrl of candidates) {
                 try {
                     const res = await fetch(candidateUrl, { cache: 'no-store' });
-                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                    const data = await res.json();
-                    if (data) return data;
+                    if (!res.ok) {
+                        errors.push(`${new URL(candidateUrl).hostname}: HTTP ${res.status}`);
+                        continue;
+                    }
+                    const text = await res.text();
+                    try {
+                        return JSON.parse(text);
+                    } catch {
+                        errors.push(`${new URL(candidateUrl).hostname}: JSON dışı yanıt (${text.slice(0, 60)})`);
+                    }
                 } catch (err) {
-                    lastError = err;
+                    errors.push(`${new URL(candidateUrl).hostname}: ${err.message}`);
                 }
             }
-            throw lastError || new Error('Sunucuya erişilemedi');
+            throw new Error(errors.join(' | '));
         }
 
-        async function connectWithProfile(profile, idx) {
+        async function connectWithProfile(profile) {
             config = profile;
-            localStorage.setItem('xtream_last_active', idx);
+            clearError();
             showToast('Sunucuya bağlanılıyor...');
 
             try {
                 const authData = await apiFetch('');
-                if (authData.user_info && authData.user_info.auth === 1) {
+                if (authData && authData.user_info && authData.user_info.auth === 1) {
                     document.getElementById('login-screen').style.display = 'none';
                     document.getElementById('main-stage').style.display = 'block';
                     openDrawer();
                     switchTab('live');
                     showToast('Bağlantı başarılı!');
                 } else {
-                    showToast('Hatalı kullanıcı adı veya şifre!');
+                    showError('Sunucuya ulaşıldı ancak kullanıcı adı veya şifre doğrulanamadı.');
                 }
             } catch (err) {
-                showToast('Bağlantı hatası! Sunucu HTTP ise tarayıcı/proxy engelleyebilir.');
+                showError(
+                    `<strong>Bağlantı Kurulamadı</strong><br>` +
+                    `Genel ücretsiz proxy'ler HTTP IPTV sunucularını veya portları engelleyebilir. Kendi ücretsiz Cloudflare Worker adresini girerek dene.<br><br>` +
+                    `<strong>Detay:</strong> ${err.message}`
+                );
             }
         }
 
         function openAccountManager() {
             closeDrawer();
+            clearError();
             renderSavedProfiles();
             document.getElementById('login-screen').style.display = 'flex';
         }
@@ -903,8 +848,7 @@
 
         function filterCategories() {
             const q = document.getElementById('cat-search').value.toLowerCase();
-            const filtered = categories.filter(c => c.category_name.toLowerCase().includes(q));
-            renderCategories(filtered);
+            renderCategories(categories.filter(c => c.category_name.toLowerCase().includes(q)));
         }
 
         async function loadStreamsByCategory(catId) {
@@ -930,9 +874,7 @@
             const container = document.getElementById('stream-list');
             container.innerHTML = '';
 
-            const displayList = list.slice(0, 300);
-
-            displayList.forEach((item, index) => {
+            list.slice(0, 300).forEach((item, index) => {
                 const div = document.createElement('div');
                 div.className = 'nav-card';
                 const icon = item.stream_icon || item.cover || '';
@@ -1070,12 +1012,10 @@
                 hls = new Hls();
                 hls.loadSource(item.url);
                 hls.attachMedia(video);
-                hls.on(Hls.Events.MANIFEST_PARSED, () => {
-                    video.play().catch(() => {});
-                });
+                hls.on(Hls.Events.MANIFEST_PARSED, () => { video.play().catch(() => {}); });
                 hls.on(Hls.Events.ERROR, (event, data) => {
                     if (data.fatal) {
-                        showToast('Yayın HTTPS/HTTP veya format nedeniyle oynatılamadı. 📋 ile linki kopyalayıp oynatıcıda açın.');
+                        showToast('Yayın HTTPS/HTTP veya format nedeniyle oynatılamadı. 📋 ile linki kopyalayabilirsiniz.');
                     }
                 });
             } else {
@@ -1104,18 +1044,10 @@
 
         function setupMediaSessionControls() {
             if ('mediaSession' in navigator) {
-                navigator.mediaSession.setActionHandler('nexttrack', () => {
-                    playNextStream();
-                });
-                navigator.mediaSession.setActionHandler('previoustrack', () => {
-                    playPrevStream();
-                });
-                navigator.mediaSession.setActionHandler('play', () => {
-                    document.getElementById('video-player').play();
-                });
-                navigator.mediaSession.setActionHandler('pause', () => {
-                    document.getElementById('video-player').pause();
-                });
+                navigator.mediaSession.setActionHandler('nexttrack', () => playNextStream());
+                navigator.mediaSession.setActionHandler('previoustrack', () => playPrevStream());
+                navigator.mediaSession.setActionHandler('play', () => document.getElementById('video-player').play());
+                navigator.mediaSession.setActionHandler('pause', () => document.getElementById('video-player').pause());
             }
         }
 
